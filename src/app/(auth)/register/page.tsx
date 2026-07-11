@@ -19,6 +19,8 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email || !password || !confirmPassword) return;
+    
     if (password !== confirmPassword) {
       show('Passwords do not match', 'error');
       return;
@@ -27,13 +29,14 @@ export default function RegisterPage() {
       show('Password must be at least 6 characters', 'error');
       return;
     }
+    
     setLoading(true);
     try {
       await signUp(email, password);
       show('Account created!', 'success');
       router.push('/onboarding');
-    } catch (e: any) {
-      show(e?.message || 'Registration failed', 'error');
+    } catch (error: any) {
+      show(error?.message || 'Registration failed', 'error');
     } finally {
       setLoading(false);
     }
@@ -52,7 +55,7 @@ export default function RegisterPage() {
             label="Email"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={e => setEmail(e.target.value)}
             required
             autoComplete="email"
           />
@@ -60,7 +63,7 @@ export default function RegisterPage() {
             label="Password"
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={e => setPassword(e.target.value)}
             required
             minLength={6}
             autoComplete="new-password"
@@ -69,7 +72,7 @@ export default function RegisterPage() {
             label="Confirm Password"
             type="password"
             value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
+            onChange={e => setConfirmPassword(e.target.value)}
             required
             autoComplete="new-password"
           />

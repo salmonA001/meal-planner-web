@@ -1,8 +1,9 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
-import { authApi } from '@/lib/api/client';
-import { UserPublic } from '@/lib/types';
+import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { UserPublic, Profile } from '@/lib/types';
+import { api, authApi } from '@/lib/api/client';
+import { useToast } from '@/components/ui/Toast';
 
 interface AuthContextType {
   user: UserPublic | null;
@@ -11,7 +12,7 @@ interface AuthContextType {
   signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
-  updateProfile: (profile: any) => Promise<void>;
+  updateProfile: (profile: Partial<Profile>) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -19,8 +20,9 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserPublic | null>(null);
   const [loading, setLoading] = useState(true);
+  const { show } = useToast();
 
-  const refresh = useCallback(async () => {
+  const refresh = async () => {
     try {
       const data = await authApi.me();
       setUser(data);
@@ -29,11 +31,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  };
 
   useEffect(() => {
     refresh();
-  }, [refresh]);
+  }, []);
 
   const signIn = async (email: string, password: string) => {
     await authApi.login(email, password);
@@ -50,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
-  const updateProfile = async (profile: any) => {
+  const updateProfile = async (profile: Partial<Profile>) => {
     const data = await authApi.updateProfile(profile);
     setUser(data);
   };

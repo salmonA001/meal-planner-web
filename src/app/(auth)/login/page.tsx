@@ -18,13 +18,15 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email || !password) return;
+    
     setLoading(true);
     try {
       await signIn(email, password);
       show('Welcome back!', 'success');
       router.push('/dashboard');
-    } catch (e: any) {
-      show(e?.message || 'Login failed', 'error');
+    } catch (error: any) {
+      show(error?.message || 'Login failed', 'error');
     } finally {
       setLoading(false);
     }
@@ -43,7 +45,7 @@ export default function LoginPage() {
             label="Email"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={e => setEmail(e.target.value)}
             required
             autoComplete="email"
           />
@@ -51,7 +53,7 @@ export default function LoginPage() {
             label="Password"
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={e => setPassword(e.target.value)}
             required
             autoComplete="current-password"
           />

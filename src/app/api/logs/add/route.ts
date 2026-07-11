@@ -3,6 +3,7 @@ import { getCollection } from '@/lib/db/mongodb';
 import { verifyToken, getTokenFromCookies } from '@/lib/auth/jwt';
 import { COLLECTIONS } from '@/lib/db/mongodb';
 import { ObjectId } from 'mongodb';
+import { Meal } from '@/lib/types';
 
 async function getCurrentUserId(): Promise<string | null> {
   const token = await getTokenFromCookies();
@@ -20,13 +21,14 @@ async function getOrCreateTodayLog(userId: string) {
   
   let logDoc = await logs.findOne({ user_id: userId, date: today });
   if (!logDoc) {
-    logDoc = {
+    const newLog = {
       id: new ObjectId().toString(),
       user_id: userId,
       date: today,
       entries: [],
     };
-    await logs.insertOne(logDoc);
+    await logs.insertOne(newLog as any);
+    return newLog;
   }
   return logDoc;
 }
@@ -45,7 +47,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ detail: 'meal_id required' }, { status: 400 });
     }
 
-    const meals = await getCollection(COLLECTIONS.MEALS);
+    const meals = await getCollection<Meal>(COLLECTIONS.MEALS);
     const meal = await meals.findOne({ id: meal_id });
     if (!meal) {
       return NextResponse.json({ detail: 'Meal not found' }, { status: 404 });
@@ -63,7 +65,8 @@ export async function POST(request: NextRequest) {
     };
 
     const today = new Date().toISOString().split('T')[0];
-    await getCollection(COLLECTIONS.LOGS).updateOne(
+    const logs = await getCollection(COLLECTIONS.LOGS);
+    await logs.updateOne(
       { user_id: userId, date: today },
       { $push: { entries: entry } }
     );

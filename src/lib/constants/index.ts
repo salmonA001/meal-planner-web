@@ -1,128 +1,210 @@
-export const SEX_OPTIONS = ['male', 'female'] as const;
-export const PURPOSE_OPTIONS = ['random', 'diet'] as const;
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
-export const ACTIVITY_FACTORS: Record<number, number> = {
-  0: 1.2,
-  1: 1.3,
-  2: 1.375,
-  3: 1.46,
-  4: 1.55,
-  5: 1.65,
-  6: 1.725,
-  7: 1.9,
-};
-
-export const KEYWORD_GROUPS = {
-  countries: [
-    'thai', 'japanese', 'chinese', 'korean', 'indian', 'vietnamese', 'laos', 'lebanon',
-    'mexican', 'italian', 'french', 'spanish', 'american', 'nordic', 'german', 'british'
-  ],
-  cooking_methods: ['fry', 'boil', 'grill', 'bake', 'steam', 'stir-fry', 'stew', 'smoke'],
-  carbs: ['noodles', 'rice', 'bread', 'pasta', 'low-carbs'],
-  protein: ['chicken', 'egg', 'pork', 'beef', 'fish', 'seafood', 'tofu'],
-};
-
-export const DIETARY_OPTIONS = [
-  'vegetarian', 'vegan', 'gluten-free', 'dairy-free', 'nut-free', 'halal', 'kosher'
-];
-
-export const ALLERGEN_OPTIONS = [
-  'nuts', 'dairy', 'gluten', 'shellfish', 'egg', 'soy'
-];
-
-export const DIET_TO_ALLERGENS: Record<string, string[]> = {
-  'gluten-free': ['gluten'],
-  'dairy-free': ['dairy'],
-  'nut-free': ['nuts'],
-};
-
-export interface Profile {
-  weight_kg?: number | null;
-  height_cm?: number | null;
-  birthday?: string | null;
-  sex?: 'male' | 'female' | null;
-  exercise_per_week?: number | null;
-  dietary_preferences: string[];
-  allergies: string[];
-  purpose: 'random' | 'diet';
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
 }
 
-export function calcAge(birthday: string | null | undefined): number | null {
-  if (!birthday) return null;
-  try {
-    const b = new Date(birthday);
-    if (isNaN(b.getTime())) return null;
-    const t = new Date();
-    let age = t.getFullYear() - b.getFullYear();
-    const m = t.getMonth() - b.getMonth();
-    if (m < 0 || (m === 0 && t.getDate() < b.getDate())) age--;
-    return age;
-  } catch {
-    return null;
-  }
+export function formatDate(date: string | Date, options?: Intl.DateTimeFormatOptions): string {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  return d.toLocaleDateString('en-US', { 
+    weekday: 'short', 
+    month: 'short', 
+    day: 'numeric',
+    ...options 
+  });
 }
 
-export function calcDailyCalories(profile: Profile): number | null {
-  const age = calcAge(profile.birthday);
-  if (!profile.weight_kg || !profile.height_cm || !age || !profile.sex) return null;
-  
-  let bmr: number;
-  if (profile.sex === 'male') {
-    bmr = 10 * profile.weight_kg + 6.25 * profile.height_cm - 5 * age + 5;
-  } else {
-    bmr = 10 * profile.weight_kg + 6.25 * profile.height_cm - 5 * age - 161;
-  }
-  
-  const activity = ACTIVITY_FACTORS[Math.floor(profile.exercise_per_week || 0)] || 1.2;
-  return Math.round(bmr * activity);
+export function formatTime(date: string | Date): string {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 }
 
-export function mealMatchesUser(meal: any, profile: Profile, dietMode: boolean): boolean {
-  const tags = new Set(meal.dietary_tags || []);
-  const allergens = new Set(meal.allergens || []);
+export function getTimeAgo(dateString: string): string {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+
+  if (diffMins < 1) return 'Just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return formatDate(date);
+}
+
+export function getWeekStart(date: Date = new Date()): string {
+  const d = new Date(date);
+  const day = d.getDay(); // 0 = Sunday
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1); // Monday as start
+  d.setDate(diff);
+  return d.toISOString().split('T')[0];
+}
+
+export function getWeekEnd(weekStart: string): string {
+  const d = new Date(weekStart);
+  d.setDate(d.getDate() + 6);
+  return d.toISOString().split('T')[0];
+}
+
+export function getDayName(date: Date): string {
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const day = date.getDay();
+  return days[day === 0 ? 6 : day - 1]; // Monday = 0
+}
+
+export function getMacroPercentages(protein: number, carbs: number, fat: number): { protein: number; carbs: number; fat: number } {
+  const proteinCals = protein * 4;
+  const carbCals = carbs * 4;
+  const fatCals = fat * 9;
+  const total = proteinCals + carbCals + fatCals;
+  if (total === 0) return { protein: 0, carbs: 0, fat: 0 };
+  return {
+    protein: Math.round((proteinCals / total) * 100),
+    carbs: Math.round((carbCals / total) * 100),
+    fat: Math.round((fatCals / total) * 100),
+  };
+}
+
+export function calculateMealNutrition(meal: any, servings: number = 1): { calories: number; protein: number; carbs: number; fat: number } {
+  const factor = servings;
+  return {
+    calories: Math.round(meal.calories * factor),
+    protein: Math.round((meal.protein_g || 0) * factor * 10) / 10,
+    carbs: Math.round((meal.carbs_g || 0) * factor * 10) / 10,
+    fat: Math.round((meal.fat_g || 0) * factor * 10) / 10,
+  };
+}
+
+export function aggregateNutrition(meals: Array<{ meal: any; servings: number }>): { calories: number; protein: number; carbs: number; fat: number } {
+  return meals.reduce((acc, { meal, servings }) => {
+    const n = calculateMealNutrition(meal, servings);
+    return {
+      calories: acc.calories + n.calories,
+      protein: acc.protein + n.protein,
+      carbs: acc.carbs + n.carbs,
+      fat: acc.fat + n.fat,
+    };
+  }, { calories: 0, protein: 0, carbs: 0, fat: 0 });
+}
+
+export function consolidateShoppingItems(items: Array<{ name: string; quantity: string; unit: string; category: string; meal_ids: string[] }>): Array<{ name: string; quantity: string; unit: string; category: string; meal_ids: string[] }> {
+  const consolidated = new Map<string, { quantity: number; unit: string; category: string; meal_ids: Set<string> }>();
   
-  // Check required dietary preferences
-  for (const must of ['vegetarian', 'vegan', 'halal', 'kosher']) {
-    if (profile.dietary_preferences?.includes(must) && !tags.has(must)) {
-      return false;
+  for (const item of items) {
+    const key = `${item.name.toLowerCase()}|${item.unit}|${item.category}`;
+    const existing = consolidated.get(key);
+    
+    const qty = parseFloat(item.quantity) || 1;
+    
+    if (existing) {
+      existing.quantity += qty;
+      item.meal_ids.forEach(mid => existing.meal_ids.add(mid));
+    } else {
+      consolidated.set(key, {
+        quantity: qty,
+        unit: item.unit,
+        category: item.category,
+        meal_ids: new Set(item.meal_ids),
+      });
     }
   }
   
-  // Check allergens
-  const excluded = new Set(profile.allergies || []);
-  for (const pref of profile.dietary_preferences || []) {
-    for (const a of DIET_TO_ALLERGENS[pref] || []) {
-      excluded.add(a);
+  return Array.from(consolidated.entries()).map(([key, value]) => {
+    const [name, unit, category] = key.split('|');
+    return {
+      name: name.charAt(0).toUpperCase() + name.slice(1),
+      quantity: value.quantity.toString(),
+      unit: value.unit,
+      category: value.category,
+      meal_ids: Array.from(value.meal_ids),
+    };
+  });
+}
+
+export function generateShoppingListFromMealPlan(mealPlan: any): Array<{ name: string; quantity: string; unit: string; category: string; meal_ids: string[] }> {
+  const items: Array<{ name: string; quantity: string; unit: string; category: string; meal_ids: string[] }> = [];
+  
+  for (const [day, meals] of Object.entries(mealPlan.meals || {})) {
+    const dayMeals = meals as any;
+    for (const [mealType, meal] of Object.entries(dayMeals)) {
+      if (!meal || Array.isArray(meal)) continue;
+      const plannedMeal = meal as any;
+      if (plannedMeal.ingredients && Array.isArray(plannedMeal.ingredients)) {
+        for (const ingredient of plannedMeal.ingredients) {
+          items.push({
+            name: ingredient.name,
+            quantity: (ingredient.quantity * plannedMeal.servings).toString(),
+            unit: ingredient.unit,
+            category: ingredient.category || 'other',
+            meal_ids: [plannedMeal.meal_id],
+          });
+        }
+      }
+    }
+    // Handle snacks array
+    if (dayMeals.snacks && Array.isArray(dayMeals.snacks)) {
+      for (const snack of dayMeals.snacks) {
+        if (snack.ingredients && Array.isArray(snack.ingredients)) {
+          for (const ingredient of snack.ingredients) {
+            items.push({
+              name: ingredient.name,
+              quantity: (ingredient.quantity * snack.servings).toString(),
+              unit: ingredient.unit,
+              category: ingredient.category || 'other',
+              meal_ids: [snack.meal_id],
+            });
+          }
+        }
+      }
     }
   }
   
-  for (const a of excluded) {
-    if (allergens.has(a)) return false;
-  }
-  
-  // Diet mode requires low_fat
-  if (dietMode && !meal.low_fat) return false;
-  
-  return true;
+  return consolidateShoppingItems(items);
 }
 
-export function mealMatchesKeywords(meal: any, kw: any): boolean {
-  const mealKw = meal.keywords || {};
-  
-  for (const [group, selected] of Object.entries(kw || {})) {
-    if (!selected || (selected as string[]).length === 0) continue;
-    const mvals = new Set(mealKw[group] || []);
-    const hasMatch = (selected as string[]).some((v) => mvals.has(v));
-    if (!hasMatch) return false;
-  }
-  
-  return true;
+export const SHOPPING_CATEGORIES = [
+  'produce', 'meat', 'seafood', 'dairy', 'pantry', 'frozen', 'bakery', 'beverages', 'snacks', 'spices', 'other'
+];
+
+export const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
+
+export const DAYS_OF_WEEK = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
+
+export function sortByCategory(items: any[]): any[] {
+  const categoryOrder = SHOPPING_CATEGORIES;
+  return [...items].sort((a, b) => {
+    const aIndex = categoryOrder.indexOf(a.category?.toLowerCase() || 'other');
+    const bIndex = categoryOrder.indexOf(b.category?.toLowerCase() || 'other');
+    return aIndex - bIndex;
+  });
 }
 
-export function todayISO(): string {
-  return new Date().toISOString().split('T')[0];
+export function debounce<T extends (...args: any[]) => any>(fn: T, delay: number): (...args: Parameters<T>) => void {
+  let timeoutId: NodeJS.Timeout;
+  return (...args: Parameters<T>) => {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => fn(...args), delay);
+  };
 }
 
-export function nowUTC(): Date {
-  return new Date();
+export function throttle<T extends (...args: any[]) => any>(fn: T, limit: number): (...args: Parameters<T>) => void {
+  let inThrottle = false;
+  return (...args: Parameters<T>) => {
+    if (!inThrottle) {
+      fn(...args);
+      inThrottle = true;
+      setTimeout(() => (inThrottle = false), limit);
+    }
+  };
+}
+
+export function generateId(): string {
+  return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+}
+
+export function classNames(...classes: (string | boolean | undefined | null)[]): string {
+  return classes.filter(Boolean).join(' ');
 }

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Manrope } from 'next/font/google';
-import './globals.css';
+import '@/styles/globals.css';
 import { Providers } from './providers';
 
 const inter = Inter({

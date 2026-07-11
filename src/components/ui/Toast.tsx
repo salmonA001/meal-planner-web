@@ -4,15 +4,15 @@ import { createContext, useContext, useState, ReactNode } from 'react';
 import toast, { Toaster, ToastOptions } from 'react-hot-toast';
 
 interface ToastContextType {
-  show: (message: string, options?: ToastOptions) => string;
+  show: (message: string, type?: 'success' | 'error' | 'default', options?: ToastOptions) => string;
   dismiss: (id: string) => void;
 }
 
 const ToastContext = createContext<ToastContextType | null>(null);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const show = (message: string, options?: ToastOptions) => {
-    return toast(message, {
+  const show = (message: string, type: 'success' | 'error' | 'default' = 'default', options?: ToastOptions) => {
+    const typeOptions: ToastOptions = {
       duration: 4000,
       style: {
         background: '#1A1A2E',
@@ -22,20 +22,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         fontSize: '14px',
         fontWeight: '500',
       },
-      success: {
-        iconTheme: {
-          primary: '#2E7D32',
-          secondary: '#FDFBF7',
-        },
-      },
-      error: {
-        iconTheme: {
-          primary: '#D32F2F',
-          secondary: '#FDFBF7',
-        },
-      },
       ...options,
-    });
+    };
+    
+    if (type === 'success') {
+      return toast.success(message, typeOptions);
+    }
+    if (type === 'error') {
+      return toast.error(message, typeOptions);
+    }
+    return toast(message, typeOptions);
   };
 
   const dismiss = (id: string) => {
@@ -55,18 +51,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             padding: '16px',
             fontSize: '14px',
             fontWeight: '500',
-          },
-          success: {
-            iconTheme: {
-              primary: '#2E7D32',
-              secondary: '#FDFBF7',
-            },
-          },
-          error: {
-            iconTheme: {
-              primary: '#D32F2F',
-              secondary: '#FDFBF7',
-            },
           },
         }}
       />

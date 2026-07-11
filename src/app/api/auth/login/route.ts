@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getCollection } from '@/lib/db/mongodb';
 import { verifyPassword, createToken, setTokenCookie } from '@/lib/auth/jwt';
 import { COLLECTIONS } from '@/lib/db/mongodb';
+import { User } from '@/lib/types';
 
 export async function POST(request: NextRequest) {
   try {
@@ -12,7 +13,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ detail: 'Email and password required' }, { status: 400 });
     }
 
-    const users = await getCollection(COLLECTIONS.USERS);
+    const users = await getCollection<User>(COLLECTIONS.USERS);
     const user = await users.findOne({ email: email.toLowerCase() });
     
     if (!user || !(await verifyPassword(password, user.hashed_password))) {

@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify, JWTPayload } from 'jose';
-import { hash, verify } from '@node-rs/bcrypt';
+import { hash, compare } from 'bcryptjs';
 import { cookies } from 'next/headers';
 
 const JWT_SECRET = process.env.JWT_SECRET!;
@@ -25,7 +25,7 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 export async function verifyPassword(password: string, hashed: string): Promise<boolean> {
-  return verify(password, hashed);
+  return compare(password, hashed);
 }
 
 export async function createToken(userId: string, email: string, isAdmin: boolean): Promise<string> {
