@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: #FDFBF7;
+    --foreground: #1A1A2E;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-text antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-pill px-6 py-3 text-base font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary text-white hover:bg-primary/90 focus-visible:ring-primary active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply btn bg-surface border border-border text-text hover:bg-surfaceAlt focus-visible:ring-border active:scale-[0.98];
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-text hover:bg-surfaceAlt focus-visible:ring-border active:scale-[0.98];
+  }
+
+  .btn-danger {
+    @apply btn bg-danger text-white hover:bg-danger/90 focus-visible:ring-danger active:scale-[0.98];
+  }
+
+  .btn-success {
+    @apply btn bg-success text-white hover:bg-success/90 focus-visible:ring-success active:scale-[0.98];
+  }
+
+  .input {
+    @apply w-full rounded-md border border-border bg-surface px-4 py-3 text-base text-text placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-text mb-1.5;
+  }
+
+  .card {
+    @apply bg-surface border border-border rounded-xl shadow-soft p-6 transition-shadow hover:shadow-card;
+  }
+
+  .card-hover {
+    @apply hover:shadow-card transition-shadow duration-200;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-sm font-medium border border-border bg-surface text-text transition-all duration-200 hover:bg-surfaceAlt;
+  }
+
+  .chip-active {
+    @apply bg-primary text-white border-primary;
+  }
+
+  .tag {
+    @apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-surfaceAlt text-text border border-border;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .stat-card {
+    @apply bg-surface border border-border rounded-xl p-5;
+  }
+
+  .section-title {
+    @apply text-lg font-bold text-text tracking-tight;
+  }
+
+  .section-subtitle {
+    @apply text-sm text-textSoft mt-1;
+  }
+
+  .page-header {
+    @apply flex items-start justify-between gap-4 mb-8;
+  }
+
+  .page-title {
+    @apply text-2xl font-bold text-text tracking-tight;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-in {
+    animation: animateIn 0.3s ease-out forwards;
+  }
+
+  @keyframes animateIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .stagger-1 { animation-delay: 50ms; }
+  .stagger-2 { animation-delay: 100ms; }
+  .stagger-3 { animation-delay: 150ms; }
+  .stagger-4 { animation-delay: 200ms; }
+  .stagger-5 { animation-delay: 250ms; }
+}
