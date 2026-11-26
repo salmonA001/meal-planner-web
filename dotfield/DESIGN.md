@@ -19,9 +19,12 @@ red accent, dotted rings, halftone dot texture.
 - Dock skin: vertical bar on the left — mini clock, launchers (Explorer, browser,
   terminal, Settings), red power dot.
 - Power menu skin: full-screen overlay, dot-matrix LOCK / SLEEP / SHUT DOWN /
-  REBOOT / LOG OUT that run the real commands, uptime ring, Esc/click-away closes.
+  REBOOT / LOG OUT that run the real commands, uptime ring, click-away or CANCEL
+  closes (Rainmeter has no built-in key input, so no Esc).
 - Black dot-halftone wallpaper.
 - One `.rmskin` that installs fonts, skins and a layout that places everything.
+  The dock applies the wallpaper once on first load (the installer copies only
+  `.ini` files from a layout, so a layout wallpaper would not ship).
 
 ## Non-goals
 
