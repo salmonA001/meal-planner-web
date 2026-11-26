@@ -139,12 +139,13 @@ def format_value(ctx: Context, meter: str, measure: str) -> str:
         n = n / mx * 100
     n = n / ctx.num(meter, "Scale", 1)
     suffix = ""
-    if ctx.text(meter, "AutoScale") == "1":
+    autoscaled = ctx.text(meter, "AutoScale") == "1"
+    if autoscaled:
         for s in ("k", "M", "G", "T"):
             if n < 1024:
                 break
             n, suffix = n / 1024, s
-    decimals = int(ctx.num(meter, "NumOfDecimals", 0))
+    decimals = int(ctx.num(meter, "NumOfDecimals", 1 if autoscaled else 0))
     return f"{n:.{decimals}f}{suffix}"
 
 

@@ -22,7 +22,7 @@ def read_ini(path: Path) -> list:
         if not sections:
             raise ValueError(f"{path}: option before any section: {raw!r}")
         value = value.strip()
-        if len(value) >= 2 and value[0] == value[-1] == '"':
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
             value = value[1:-1]
         sections[-1][1].append((key.strip(), value))
     return sections

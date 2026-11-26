@@ -39,6 +39,9 @@ def make_dot_font(out: Path) -> None:
     names.setName(f"{DOT_FAMILY} Regular", 3, 3, 1, 0x409)
     names.setName(f"{DOT_FAMILY} Regular", 4, 3, 1, 0x409)
     names.setName("DotfieldDot-Regular", 6, 3, 1, 0x409)
+    # Same line box everywhere: DirectWrite reads win metrics, other renderers read hhea.
+    font["OS/2"].usWinAscent = font["hhea"].ascent
+    font["OS/2"].usWinDescent = -font["hhea"].descent
     font["OS/2"].usWeightClass = 400
     font["OS/2"].fsSelection = 0x40  # REGULAR
     font["head"].macStyle = 0

@@ -16,6 +16,12 @@ class FontTests(unittest.TestCase):
         self.assertEqual(font["name"].getDebugName(1), "Dotfield Dot")
         self.assertNotIn("fvar", font)
 
+    def test_dot_font_vertical_metrics_agree(self):
+        # DirectWrite uses win metrics here; the preview uses hhea. They must match.
+        font = TTFont(FONTS / "DotfieldDot-Regular.ttf")
+        self.assertEqual(font["OS/2"].usWinAscent, font["hhea"].ascent)
+        self.assertEqual(font["OS/2"].usWinDescent, -font["hhea"].descent)
+
     def test_dot_font_covers_clock_and_menu_glyphs(self):
         cmap = TTFont(FONTS / "DotfieldDot-Regular.ttf").getBestCmap()
         for ch in "0123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ°":
