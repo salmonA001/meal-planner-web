@@ -68,6 +68,10 @@ class LintRuleTests(unittest.TestCase):
         found = lint.problems(skin_from(GOOD.replace("Shape=Arc", "Shape=Circle")))
         self.assertTrue(any("Circle" in p for p in found), found)
 
+    def test_unknown_shape_in_meter_style_flagged(self):
+        found = lint.problems(skin_from(GOOD + "[StyleS]\nShape=Circle 1,1,1\n\n[MeterS]\nMeter=Shape\nMeterStyle=StyleS\n"))
+        self.assertTrue(any("Circle" in p for p in found), found)
+
     def test_unknown_bang_flagged(self):
         found = lint.problems(skin_from(GOOD.replace("[!Redraw]", "[!Redrw]")))
         self.assertTrue(any("!Redrw" in p for p in found), found)

@@ -90,6 +90,15 @@ class Skin:
             return value
         return self.resolve(value, current_section=name)
 
+    def shape_keys(self, name: str) -> list:
+        """Shape, Shape2, ... read in order with MeterStyle fallback, stopping at the first gap
+        (MeterShape::ReadOptions)."""
+        keys, i = [], 1
+        while self.get(name, "Shape" if i == 1 else f"Shape{i}", resolve=False) is not None:
+            keys.append("Shape" if i == 1 else f"Shape{i}")
+            i += 1
+        return keys
+
     def resolve(self, text: str, current_section: str = "", builtins: dict = None) -> str:
         known = {"currentsection": current_section, "@": str(self.resources) + "\\"}
         known.update({k.lower(): v for k, v in (builtins or {}).items()})

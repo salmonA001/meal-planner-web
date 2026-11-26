@@ -49,6 +49,15 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(img.size, (100, 50))
         self.assertEqual(img.getpixel((50, 25))[:3], (255, 255, 255))
 
+    def test_shape_from_meter_style_is_drawn(self):
+        skin = fixture(
+            "[StyleBox]\nShape=Rectangle 0,0,40,40 | Fill Color 255,255,255,255 | StrokeWidth 0\n\n"
+            "[A]\nMeter=Shape\nMeterStyle=StyleBox\nShape2=Rectangle 60,0,10,10 | StrokeWidth 0\n"
+        )
+        img = render_skin(skin, {}, BUILTINS)
+        self.assertEqual(img.size, (70, 40))
+        self.assertEqual(img.getpixel((20, 20))[:3], (255, 255, 255))
+
     def test_dotted_ring_draws_dots(self):
         skin = fixture(
             "[A]\nMeter=Shape\nShape=Ellipse 50,50,40 | Fill Color 0,0,0,0 | StrokeWidth 4 "

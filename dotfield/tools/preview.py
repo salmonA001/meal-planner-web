@@ -144,11 +144,12 @@ def format_value(ctx: Context, meter: str, measure: str) -> str:
     n = n / ctx.num(meter, "Scale", 1)
     suffix = ""
     autoscaled = ctx.text(meter, "AutoScale") == "1"
-    if autoscaled:
+    if autoscaled:  # Measure::GetScaledValue: always a space, then the unit letter if any
+        suffix = " "
         for s in ("k", "M", "G", "T"):
             if n < 1024:
                 break
-            n, suffix = n / 1024, s
+            n, suffix = n / 1024, " " + s
     decimals = int(ctx.num(meter, "NumOfDecimals", 1 if autoscaled else 0))
     return f"{n:.{decimals}f}{suffix}"
 
@@ -318,10 +319,7 @@ def draw_shape(layer: ImageDraw.ImageDraw, shape: dict, ox, oy):
 
 
 def shape_meter(ctx: Context, name: str):
-    section = ctx.skin.section(name)
-    keys = sorted((k for k in section.options if re.fullmatch(r"shape\d*", k)),
-                  key=lambda k: int(k[5:] or 1))
-    shapes = [parse_shape(ctx, name, ctx.text(name, k)) for k in keys]
+    shapes = [parse_shape(ctx, name, ctx.text(name, k)) for k in ctx.skin.shape_keys(name)]
     boxes = [bounds(s) for s in shapes]
     w = ctx.num(name, "W", 0) or max(b[2] for b in boxes)
     h = ctx.num(name, "H", 0) or max(b[3] for b in boxes)

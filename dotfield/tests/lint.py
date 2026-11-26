@@ -101,9 +101,8 @@ def bad_shapes(skin: Skin) -> list:
     for meter in skin.meters():
         if meter.get("Meter") != "Shape":
             continue
-        for key, value in meter.options.values():
-            if not re.fullmatch(r"shape\d*", key.lower()):
-                continue
+        for key in skin.shape_keys(meter.name):
+            value = skin.get(meter.name, key, resolve=False)
             parts = [p.strip() for p in value.split("|")]
             kind = parts[0].split(" ", 1)[0]
             if kind not in SHAPES:
