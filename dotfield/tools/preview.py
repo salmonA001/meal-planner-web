@@ -27,14 +27,14 @@ SCREEN = (1920, 1080)
 BUILTINS = {
     "SCREENAREAWIDTH": "1920", "SCREENAREAHEIGHT": "1080", "SCREENAREAX": "0", "SCREENAREAY": "0",
     "WORKAREAWIDTH": "1920", "WORKAREAHEIGHT": "1032", "WORKAREAX": "0", "WORKAREAY": "0",
-    "CURRENTCONFIG": "Dotfield\\Preview",
+    "CURRENTCONFIG": "Dotfield\\Preview", "CRLF": "\n",
 }
 
 # Sample values: str = string value; number or (number, max) = numeric value.
 STUBS = {
     "MeasureTime": "16:54", "MeasureDay": "Saturday", "MeasureDate": "24 October", "MeasureWeek": "43",
     "MeasureHour": 16, "MeasureGreeting": "Good afternoon,",
-    "MeasureDockHour": "16", "MeasureDockMinute": "54",
+    "MeasureDockTime": "16\n54", "MeasureDockDay": "Sat 24",
     "MeasureTemp": 13.2, "MeasureCondition": "CLOUDY", "MeasureHigh": 14.1, "MeasureLow": 6.0,
     "MeasureTempRound": 13, "MeasureHighRound": 14, "MeasureLowRound": 6,
     "MeasureCPU": (4, 100), "MeasureCPUFrac": 0.04,
@@ -169,12 +169,14 @@ def string_meter(ctx: Context, name: str):
     text = text.upper() if case == "upper" else text.lower() if case == "lower" else text
     color_ = color(ctx.text(name, "FontColor") or "0,0,0,255")
 
+    lines = text.split("\n")
     if face == ICON_FONT:
-        tw, th, font = px, px * 1.33, None
+        font, line_h, widths = None, px * 1.33, [px]
     else:
         font = font_for(face, bold, px)
         asc, desc = font.getmetrics()
-        tw, th = font.getlength(text) / SS, (asc + desc) / SS
+        line_h, widths = (asc + desc) / SS, [font.getlength(line) / SS for line in lines]
+    tw, th = max(widths), line_h * len(lines)
     pad = px / 6
     w = ctx.num(name, "W", 0) or tw + 2 * pad
     h = ctx.num(name, "H", 0) or th
@@ -189,7 +191,9 @@ def string_meter(ctx: Context, name: str):
             layer.rounded_rectangle([(cx - s / 2) * SS, (cy - s / 2) * SS, (cx + s / 2) * SS, (cy + s / 2) * SS],
                                     radius=2 * SS, outline=color_, width=max(1, round(1.4 * SS)))
         else:
-            layer.text((tx * SS, ty * SS), text, font=font, fill=color_, anchor="la")
+            for i, (line, lw) in enumerate(zip(lines, widths)):
+                lx = tx + (tw - lw) / 2 if "center" in align[:6] else (tx + tw - lw if align.startswith("right") else tx)
+                layer.text((lx * SS, (ty + i * line_h) * SS), line, font=font, fill=color_, anchor="la")
 
     shift_x = {"center": w / 2, "right": w}.get(re.match(r"left|center|right", align).group(0), 0)
     shift_y = h / 2 if align.endswith("center") and align != "center" else (h if align.endswith("bottom") else 0)

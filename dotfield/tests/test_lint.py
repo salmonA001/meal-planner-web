@@ -7,7 +7,7 @@ from rmini import Skin
 from test_rmini import write_skin
 
 STYLE = "[Variables]\nFontMono=Space Mono\n"
-SETTINGS = "[Variables]\nUserName=friend\n"
+SETTINGS = "[Variables]\nUserName=friend\nFlag=0\n"
 HEAD = (
     "[Rainmeter]\nUpdate=1000\n\n[Metadata]\nName=T\n\n"
     "[Variables]\n@Include=#@#Settings.inc\n@Include2=#@#Style.inc\n\n"
@@ -26,6 +26,7 @@ def skin_from(body: str) -> Skin:
 GOOD = (
     "[MeasureCPU]\nMeasure=CPU\n\n"
     "[MeasureFrac]\nMeasure=Calc\nFormula=Clamp(MeasureCPU / 100, 0, 0.999)\n\n"
+    "[MeasureFlag]\nMeasure=Calc\nFormula=#Flag#\nIfCondition=MeasureFlag = 0\n\n"
     "[MeterText]\nMeter=String\nMeasureName=MeasureCPU\nFontFace=#FontMono#\nText=#UserName# %1[\\x00B0]\n"
     "LeftMouseUpAction=[!SetOption MeterText Text \"x\"][!UpdateMeter MeterText][!Redraw]\n\n"
     "[MeterRing]\nMeter=Shape\nShape=Arc 50,10,(50+40*Sin(2*PI*[MeasureFrac])),(50-40*Cos(2*PI*[MeasureFrac])) | StrokeWidth 3\n"

@@ -15,7 +15,7 @@ SHAPE_MODIFIERS = {
     "StrokeEndCap", "StrokeLineJoin", "StrokeDashOffset", "Rotate", "Offset", "Scale", "Skew",
 }
 BUILTIN_VARIABLES = {
-    "@", "currentsection", "currentconfig", "currentpath", "currentfile", "rootconfigpath",
+    "@", "crlf", "currentsection", "currentconfig", "currentpath", "currentfile", "rootconfigpath",
     "skinspath", "workareax", "workareay", "workareawidth", "workareaheight",
     "screenareax", "screenareay", "screenareawidth", "screenareaheight",
 }
@@ -79,7 +79,7 @@ def missing_refs(skin: Skin) -> list:
                 if name.lower() not in skin.sections:
                     out.append(f"[{section.name}] {key}: section [{name}] not found")
         if (k == "formula" and section.get("Measure") == "Calc") or re.fullmatch(r"ifcondition\d*", k):
-            bare = SECTION_VARIABLE.sub("0", value)
+            bare = VARIABLE.sub("0", SECTION_VARIABLE.sub("0", value))
             for word in IDENTIFIER.findall(bare):
                 if word.lower() not in CALC_WORDS and skin.sections.get(word.lower(), None) is None:
                     out.append(f"[{section.name}] {key}: unknown name {word}")
