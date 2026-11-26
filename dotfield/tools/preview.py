@@ -36,12 +36,16 @@ STUBS = {
     "MeasureHour": 16, "MeasureGreeting": "Good afternoon,",
     "MeasureDockHour": "16", "MeasureDockMinute": "54",
     "MeasureTemp": 13.2, "MeasureCondition": "CLOUDY", "MeasureHigh": 14.1, "MeasureLow": 6.0,
+    "MeasureTempRound": 13, "MeasureHighRound": 14, "MeasureLowRound": 6,
     "MeasureCPU": (4, 100), "MeasureCPUFrac": 0.04,
     "MeasureRAM": (14.6 * 2**30, 22.77 * 2**30), "MeasureRAMFrac": 0.64,
     "MeasureDisk": (54, 100), "MeasureDiskFrac": 0.54,
     "MeasureNetIn": 6.2 * 1024, "MeasureNetOut": 5.1 * 1024,
     "MeasureUptime": "48:18",
 }
+
+# Meter visibility after actions have run (weather loaded), keyed by meter name.
+LOADED = {"MeterTemp": False, "MeterHighLow": False, "MeterNoData": True}
 
 FONT_FILES = {
     ("Dotfield Dot", False): "DotfieldDot-Regular.ttf",
@@ -377,7 +381,7 @@ def position(ctx: Context, name: str, key: str, prev, horizontal: bool) -> float
     return to_number(raw.rstrip("rR"))
 
 
-def place(skin: Skin, stubs: dict, builtins: dict) -> list:
+def place(skin: Skin, stubs: dict, builtins: dict, visibility: dict = None) -> list:
     ctx = Context(skin, stubs, builtins)
     placed, prev = [], None
     for meter in skin.meters():
@@ -387,14 +391,15 @@ def place(skin: Skin, stubs: dict, builtins: dict) -> list:
         ay = position(ctx, meter.name, "Y", prev, False)
         solid = ctx.text(meter.name, "SolidColor")
         background = color(solid) if solid and color(solid)[3] > 1 else None
-        p = Placed(meter.name, ax, ay, ax - sx, ay - sy, w, h, ctx.text(meter.name, "Hidden") == "1", draw, background)
+        hidden = (visibility or {}).get(meter.name, ctx.text(meter.name, "Hidden") == "1")
+        p = Placed(meter.name, ax, ay, ax - sx, ay - sy, w, h, hidden, draw, background)
         placed.append(p)
         prev = p
     return placed
 
 
-def render_skin(skin: Skin, stubs: dict, builtins: dict) -> Image.Image:
-    placed = [p for p in place(skin, stubs, builtins) if not p.hidden]
+def render_skin(skin: Skin, stubs: dict, builtins: dict, visibility: dict = None) -> Image.Image:
+    placed = [p for p in place(skin, stubs, builtins, visibility) if not p.hidden]
     W = math.ceil(max(p.x + p.w for p in placed))
     H = math.ceil(max(p.y + p.h for p in placed))
     big = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
@@ -429,7 +434,7 @@ def render_desktop(out: Path, open_power: bool = False) -> None:
         active = opts.get("Active") == "1" or (open_power and folder == "Power")
         if not active:
             continue
-        img = render_skin(Skin(SKINS / folder / f"{folder}.ini"), STUBS, BUILTINS)
+        img = render_skin(Skin(SKINS / folder / f"{folder}.ini"), STUBS, BUILTINS, LOADED)
         if folder == "Power":
             x, y = 0, 0
         else:

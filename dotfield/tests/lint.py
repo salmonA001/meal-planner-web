@@ -7,7 +7,7 @@ ALLOWED_FONTS = {"Dotfield Dot", "Space Mono", "Segoe MDL2 Assets"}
 ALLOWED_BANGS = {
     "!SetOption", "!UpdateMeter", "!UpdateMeasure", "!Redraw", "!ActivateConfig",
     "!DeactivateConfig", "!SetWallpaper", "!WriteKeyValue", "!Move", "!ZPos",
-    "!SetVariable", "!ShowMeter", "!HideMeter", "!Refresh",
+    "!SetVariable", "!ShowMeter", "!HideMeter", "!ShowMeterGroup", "!HideMeterGroup", "!Refresh",
 }
 SHAPES = {"Rectangle", "Ellipse", "Arc", "Line"}
 SHAPE_MODIFIERS = {
