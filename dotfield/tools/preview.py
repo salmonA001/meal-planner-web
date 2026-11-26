@@ -177,7 +177,9 @@ def string_meter(ctx: Context, name: str):
         asc, desc = font.getmetrics()
         line_h, widths = (asc + desc) / SS, [font.getlength(line) / SS for line in lines]
     tw, th = max(widths), line_h * len(lines)
-    pad = px / 6
+    # GDI+ emulation pads each side by fontSize/6; AccurateText=1 turns that off (Canvas.cpp).
+    accurate = "rainmeter" in ctx.skin.sections and ctx.skin.get("Rainmeter", "AccurateText") == "1"
+    pad = 0 if accurate else px / 6
     w = ctx.num(name, "W", 0) or tw + 2 * pad
     h = ctx.num(name, "H", 0) or th
     align = (ctx.text(name, "StringAlign") or "Left").lower()

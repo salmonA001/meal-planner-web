@@ -37,6 +37,13 @@ class PlacementTests(unittest.TestCase):
         a = place(skin, {}, BUILTINS)[0]
         self.assertEqual((a.x, a.y, a.w, a.h), (40, 45, 20, 10))
 
+    def test_accurate_text_has_no_side_padding(self):
+        # Canvas.cpp: the fontSize/6 side offset only applies when AccurateText=0.
+        body = "[A]\nMeter=String\nFontFace=#FontMono#\nFontSize=30\nText=WW\n"
+        gdi = place(fixture(body), {}, BUILTINS)[0]
+        accurate = place(fixture("[Rainmeter]\nAccurateText=1\n\n" + body), {}, BUILTINS)[0]
+        self.assertAlmostEqual(gdi.w - accurate.w, 2 * 40 / 6, places=3)
+
     def test_formula_position(self):
         skin = fixture("[A]\nMeter=Shape\nX=(10*3)\nShape=Rectangle 0,0,4,4 | StrokeWidth 0\n")
         self.assertEqual(place(skin, {}, BUILTINS)[0].x, 30)
