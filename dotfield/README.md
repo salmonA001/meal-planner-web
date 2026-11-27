@@ -10,14 +10,20 @@ A dot-matrix desktop for Windows, inspired by Nothing OS: big dotted clock, blac
 
 ## Install
 
-1. Install **Rainmeter 4.5 or newer** from rainmeter.net.
-2. Download [`release/Dotfield_1.0.rmskin`](release/Dotfield_1.0.rmskin), double-click it, press **Install**.
+**Easiest — one exe:** download [`release/Dotfield-Setup-1.0.exe`](release/Dotfield-Setup-1.0.exe) and double-click it.
 
-Installing loads the Dotfield layout, which replaces the Rainmeter skins you have open now. Rainmeter saves your previous layout: bring it back from **Rainmeter → Manage → Layouts → @Backup**. On first load Dotfield also sets its black dot wallpaper (once — change it any time).
+- Windows shows "Windows protected your PC" because the exe isn't code-signed: click **More info → Run anyway**.
+- It needs internet: it downloads the official Rainmeter (checking its digital signature) and installs everything into `%LOCALAPPDATA%\Dotfield`. No admin rights.
+- Dotfield starts right away and at every sign-in. Start menu: **Dotfield** and **Dotfield settings**. Uninstall from **Settings → Apps**.
+- Already use Rainmeter? Setup stops and asks you to use the `.rmskin` below instead (two Rainmeters can't run at once).
+
+**Already have Rainmeter 4.5+:** download [`release/Dotfield_1.0.rmskin`](release/Dotfield_1.0.rmskin), double-click it, press **Install**. This loads the Dotfield layout, replacing the skins you have open; bring your old ones back from **Rainmeter → Manage → Layouts → @Backup**.
+
+On first load Dotfield sets its black dot wallpaper (once — change it any time).
 
 ## Settings
 
-Edit `Documents\Rainmeter\Skins\Dotfield\@Resources\Settings.inc` in Notepad (or right-click a Dotfield skin → **Edit skin** and open the file next to it), save, then click the red dot at the top of the dock to refresh.
+Open **Start → Dotfield settings** (exe install) or `Documents\Rainmeter\Skins\Dotfield\@Resources\Settings.inc` (.rmskin install) in Notepad, save, then click the red dot at the top of the dock to refresh.
 
 | Setting | What it does | Default |
 |---|---|---|
@@ -29,7 +35,7 @@ Edit `Documents\Rainmeter\Skins\Dotfield\@Resources\Settings.inc` in Notepad (or
 | `Terminal` | Dock terminal button (`cmd.exe` if you don't have Windows Terminal) | `wt.exe` |
 | `WallpaperApplied` | Set to `0` to apply the Dotfield wallpaper again | `1` after first run |
 
-Reinstalling a newer `.rmskin` keeps these values.
+Reinstalling (exe or `.rmskin`) keeps these values.
 
 ## What's on screen
 
@@ -46,13 +52,15 @@ Not included: lock screen and control center (Windows doesn't let Rainmeter repl
 ## Build from source
 
 ```bash
-pip install fonttools pillow
-python3 tools/make_assets.py                 # fonts, wallpaper, dot grid
-python3 build.py                             # release/Dotfield_1.0.rmskin
-python3 -m unittest discover -s tests        # lint + logic + package checks
+pip install fonttools pillow                 # plus: makensis (NSIS 3), and for tests wine, xvfb, go
+python3 tools/make_assets.py                 # fonts, wallpaper, dot grid, installer art
+python3 build.py                             # release/Dotfield_1.0.rmskin + release/Dotfield-Setup-1.0.exe
+python3 -m unittest discover -s tests        # lint, logic, package, and Wine runs of the installer
 python3 tools/preview.py --desktop preview/desktop.png
 python3 tools/preview.py --power preview/power-menu.png
 ```
+
+The installer tests run the real `Dotfield-Setup-1.0.exe` under Wine with a stand-in for PowerShell and Rainmeter (`tests/fakes/fake.go`), since the build machine can't download Rainmeter.
 
 ## Credits
 

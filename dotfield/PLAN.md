@@ -81,3 +81,15 @@
 - [ ] `Layouts/Dotfield/Rainmeter.ini`: Dock `12,12`; Clock `120,15%`; Weather/Stats `WindowX=40R AnchorX=100%`, Y `120` / `300`; Power `Active=0`. `RMSKIN.ini`.
 - [ ] `build.py` → `dist/Dotfield_1.0.rmskin`. Package tests per Global Constraints.
 - [ ] `README.md`: install, settings, uninstall. Desktop preview PNG. Commit, push, send `.rmskin` + preview.
+
+---
+
+## Installer addendum
+
+### Task 9: `installer/` + Wine end-to-end tests
+
+**Files:** Create `installer/Dotfield.nsi`, `installer/get-rainmeter.ps1`, `tests/fakes/fake.go`, `tests/test_installer.py`. Modify `build.py` (also run `makensis`), `README.md`.
+
+- [ ] Tests first: static (exec level, install dir, Rainmeter args, signature check, asset regex) and Wine e2e (fresh install layout + args + shortcuts + registry + launch; reinstall keeps `Settings.inc`; failed download aborts and leaves no folder; system Rainmeter aborts; uninstall removes everything).
+- [ ] Implement NSIS script + PowerShell downloader; build `release/Dotfield-Setup-1.0.exe`.
+- [ ] Full suite green, commit, push, send exe.

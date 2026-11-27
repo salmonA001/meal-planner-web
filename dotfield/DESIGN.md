@@ -61,3 +61,23 @@ red accent, dotted rings, halftone dot texture.
 
 - Exact pixel sizes/positions, ring geometry, graph style.
 - Weather code → condition word mapping.
+
+## Windows installer (`Dotfield-Setup-1.0.exe`) — added after v1 skins
+
+Intent: one exe to double-click; no separate Rainmeter install.
+
+- NSIS, 64-bit, `RequestExecutionLevel user`, installs to `%LOCALAPPDATA%\Dotfield` (no admin).
+- Order: (1) refuse if Rainmeter is installed system-wide (`HKLM\SOFTWARE\Rainmeter`)
+  or a Rainmeter that isn't ours is running; (2) download the latest official
+  Rainmeter installer with PowerShell (GitHub API, TLS 1.2) and require a valid
+  Authenticode signature; (3) write Dotfield skins, layout and `Rainmeter.ini`
+  into `<dir>\Rainmeter` (kept on reinstall, as is `Settings.inc`); (4) run
+  `Rainmeter-x.exe /S /PORTABLE=1 /RESTART=0 /D=<dir>\Rainmeter` — the portable
+  installer only writes its default `Rainmeter.ini` when none exists, so ours
+  stays; (5) Startup + Start menu shortcuts ("Dotfield", "Dotfield settings"),
+  uninstaller + Apps & features entry (HKCU); (6) start Dotfield.
+- Any failure aborts the install with a message (silent mode: non-zero exit).
+- Uninstall closes Dotfield's Rainmeter, removes the folder, shortcuts and entry.
+- Can't bundle Rainmeter: GitHub downloads are blocked on the build machine.
+- Verification: static checks + Wine end-to-end runs with a fake PowerShell /
+  Rainmeter setup / Rainmeter (one Go test binary) placed in the Wine prefix.

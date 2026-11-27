@@ -1,10 +1,11 @@
-"""Build release/Dotfield_1.0.rmskin from package/.
+"""Build release/Dotfield_1.0.rmskin from package/ and release/Dotfield-Setup-1.0.exe (needs makensis).
 
 An .rmskin is a zip with RMSKIN.ini at its root, followed by a 16-byte footer:
 int64 zip size, uint8 flags, "RMSKIN\\0" (Rainmeter DialogPackage.cpp / DialogInstall.h).
 """
 import io
 import struct
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -14,7 +15,7 @@ OUT = ROOT / "release" / "Dotfield_1.0.rmskin"
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)  # reproducible output
 
 
-def build() -> Path:
+def build_rmskin() -> Path:
     files = sorted(p for p in PACKAGE.rglob("*") if p.is_file())
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as z:
@@ -28,5 +29,11 @@ def build() -> Path:
     return OUT
 
 
+def build_installer() -> Path:
+    subprocess.run(["makensis", "-V2", str(ROOT / "installer" / "Dotfield.nsi")], check=True)
+    return ROOT / "release" / "Dotfield-Setup-1.0.exe"
+
+
 if __name__ == "__main__":
-    print(build())
+    print(build_rmskin())
+    print(build_installer())
